@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Online - Quiz Oyotus</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .question {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>📝 Kuis Pengetahuan Umum</h1>
+        <div id="quiz"></div>
+        <button onclick="submitQuiz()">Kirim Jawaban</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Apa ibu kota Indonesia?",
+                options: ["Surabaya", "Bandung", "Jakarta", "Medan"],
+                correct: 2
+            },
+            {
+                text: "Siapakah presiden pertama Indonesia?",
+                options: ["Soeharto", "Soekarno", "BJ Habibie", "Susilo Bambang Yudhoyono"],
+                correct: 1
+            },
+            {
+                text: "Berapa hasil dari 8 + 12?",
+                options: ["16", "18", "20", "22"],
+                correct: 2
+            }
+        ];
+
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function renderQuiz() {
+            const quizDiv = document.getElementById('quiz');
+            quizDiv.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <div class="question-text">${index+1}. ${q.text}</div>
+                    <div class="options" id="options-${index}">
+                        ${q.options.map((opt, optIndex) => `
+                            <label>
+                                <input type="radio" name="q${index}" value="${optIndex}" 
+                                    ${userAnswers[index] === optIndex ? 'checked' : ''}>
+                                ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                
+                const radios = questionDiv.querySelectorAll(`input[name="q${index}"]`);
+                radios.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        userAnswers[index] = parseInt(e.target.value);
+                    });
+                });
+                
+                quizDiv.appendChild(questionDiv);
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            questions.forEach((q, index) => {
+                if (userAnswers[index] === q.correct) {
+                    score++;
+                }
+            });
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <h3>Hasil Kuis Anda:</h3>
+                <p>Skor: ${score} dari ${questions.length}</p>
+                <p>Persentase: ${(score/questions.length*100).toFixed(1)}%</p>
+                ${score === questions.length ? '🎉 Selamat! Anda sempurna!' : '💪 Terus belajar!'}
+            `;
+        }
+
+        renderQuiz();
+    </script>
+</body>
+</html>
